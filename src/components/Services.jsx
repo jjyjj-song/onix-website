@@ -1,3 +1,5 @@
+import { useState, useEffect, useRef } from 'react'
+
 const services = [
   {
     title: 'Space Design',
@@ -38,11 +40,39 @@ const services = [
 ]
 
 export default function Services() {
+  const [visibleCards, setVisibleCards] = useState([])
+  const cardRefs = useRef([])
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const index = parseInt(entry.target.dataset.index)
+            setTimeout(() => {
+              setVisibleCards(prev => [...prev, index])
+            }, index * 100)
+          }
+        })
+      },
+      { threshold: 0.2 }
+    )
+
+    cardRefs.current.forEach(card => {
+      if (card) observer.observe(card)
+    })
+
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <section id="services" className="py-24 lg:py-32 bg-white">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="mb-16">
-          <p className="text-[#E63C2F] text-sm font-semibold tracking-widest uppercase mb-3">What We Do</p>
+    <section id="services" className="py-24 lg:py-32 bg-white relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-[#c55e16]/5 to-transparent pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
+        <div className="mb-16 reveal visible">
+          <p className="text-[#c55e16] text-sm font-semibold tracking-widest uppercase mb-3">What We Do</p>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1A1A1A] mb-4">Our Services</h2>
           <p className="text-[#1A1A1A]/60 max-w-2xl text-lg">
             Full-service renovation and construction — from initial concept to final delivery
@@ -50,12 +80,15 @@ export default function Services() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {services.map((service) => (
+          {services.map((service, index) => (
             <div
               key={service.title}
-              className="group p-8 bg-[#FAFAFA] border border-[#E5E5E5] rounded hover:border-[#E63C2F] hover:shadow-lg transition-all"
+              ref={el => cardRefs.current[index] = el}
+              data-index={index}
+              className={`group p-8 bg-white/80 glass-light rounded-xl border border-[#E5E5E5] hover:border-[#c55e16] hover:shadow-xl hover:shadow-[#c55e16]/10 transition-all duration-500 card-hover reveal ${visibleCards.includes(index) ? 'visible' : ''}`}
+              style={{transitionDelay: `${index * 100}ms`}}
             >
-              <div className="w-12 h-12 bg-[#E63C2F]/10 text-[#E63C2F] flex items-center justify-center rounded mb-6 group-hover:bg-[#E63C2F] group-hover:text-white transition-colors">
+              <div className="w-14 h-14 bg-gradient-to-br from-[#c55e16] to-[#FFB300] text-white flex items-center justify-center rounded-lg mb-6 group-hover:shadow-lg group-hover:shadow-[#c55e16]/30 transition-all duration-300 group-hover:scale-110">
                 {service.icon}
               </div>
               <h3 className="text-xl font-semibold text-[#1A1A1A] mb-3">{service.title}</h3>

@@ -18,11 +18,12 @@ export default function Header() {
   ]
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-[#1A1A1A] shadow-lg' : 'bg-transparent'}`}>
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'glass shadow-xl' : 'bg-transparent'}`}>
       <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
         <a href="#hero" className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-[#E63C2F] flex items-center justify-center font-bold text-white text-xl">
-            ONIX
+          <div className="w-12 h-12 bg-[#c55e16] flex items-center justify-center font-bold text-white text-sm relative overflow-hidden rounded">
+            <span className="relative z-10">ONIX</span>
+            <div className="absolute inset-0 bg-gradient-to-r from-[#c55e16] to-[#FFB300] opacity-0 hover:opacity-100 transition-opacity duration-500" />
           </div>
         </a>
 
@@ -31,18 +32,21 @@ export default function Header() {
             <a
               key={item.label}
               href={item.href}
-              className="text-white/90 hover:text-[#E63C2F] transition-colors text-sm font-medium tracking-wide uppercase"
+              className="text-white/90 hover:text-[#c55e16] transition-colors text-sm font-medium tracking-wide uppercase relative group"
             >
               {item.label}
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#c55e16] group-hover:w-full transition-all duration-300" />
             </a>
           ))}
         </nav>
 
         <a
           href="#contact"
-          className="hidden md:inline-flex px-6 py-2.5 bg-[#E63C2F] text-white text-sm font-semibold rounded hover:bg-[#c73529] transition-colors"
+          className="hidden md:inline-flex px-6 py-2.5 bg-[#c55e16] text-white text-sm font-semibold rounded relative overflow-hidden group hover:shadow-lg hover:shadow-[#c55e16]/30 transition-all duration-300"
         >
-          Get Quote
+          <span className="relative z-10 group-hover:text-white transition-colors">Get Quote</span>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#c55e16] via-[#FFB300] to-[#c55e16] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0 h-0 rounded-full bg-white/30 group-hover:w-[300%] group-hover:h-[300%] transition-all duration-700" />
         </a>
 
         <button
@@ -61,12 +65,12 @@ export default function Header() {
       </div>
 
       {mobileMenuOpen && (
-        <nav className="md:hidden bg-[#1A1A1A] border-t border-white/10">
+        <nav className="md:hidden glass border-t border-white/10">
           {navItems.map(item => (
             <a
               key={item.label}
               href={item.href}
-              className="block px-6 py-4 text-white/90 hover:text-[#E63C2F] transition-colors"
+              className="block px-6 py-4 text-white/90 hover:text-[#c55e16] hover:bg-white/5 transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
               {item.label}
@@ -74,7 +78,7 @@ export default function Header() {
           ))}
           <a
             href="#contact"
-            className="block px-6 py-4 bg-[#E63C2F] text-white text-center font-semibold"
+            className="block px-6 py-4 bg-[#c55e16] text-white text-center font-semibold"
             onClick={() => setMobileMenuOpen(false)}
           >
             Get Quote
