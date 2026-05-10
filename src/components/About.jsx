@@ -1,14 +1,51 @@
 import { useState, useEffect, useRef } from 'react'
 
+function TagBadge({ text, icon }) {
+  const ref = useRef(null)
+  const [lightPos, setLightPos] = useState({ x: 50, y: 50 })
+  const [isHovered, setIsHovered] = useState(false)
+
+  const handleMouseMove = (e) => {
+    if (!ref.current) return
+    const rect = ref.current.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    setLightPos({ x, y })
+  }
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="px-5 py-3 bg-white/5 text-white text-sm flex items-center gap-2 hover:bg-[#c55e16]/20 transition-colors duration-300 cursor-default relative overflow-hidden border border-white/15"
+    >
+      <div
+        className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+        style={{
+          opacity: isHovered ? 1 : 0,
+          background: `radial-gradient(circle 80px at ${lightPos.x}% ${lightPos.y}%, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 30%, transparent 60%)`,
+        }}
+      />
+      <div
+        className="absolute inset-0 pointer-events-none transition-all duration-100"
+        style={{
+          opacity: isHovered ? 1 : 0,
+          boxShadow: `inset ${lightPos.x > 50 ? 1 : -1}px ${lightPos.y > 50 ? 1 : -1}px 6px rgba(255,255,255,0.1)`,
+        }}
+      />
+      <span className="text-[#c55e16] relative z-10">{icon}</span>
+      <span className="relative z-10">{text}</span>
+    </div>
+  )
+}
+
 export default function About() {
   const [visible, setVisible] = useState(false)
-  const [scrollY, setScrollY] = useState(0)
   const sectionRef = useRef(null)
 
   useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY)
-    window.addEventListener('scroll', handleScroll)
-
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setVisible(true)
@@ -17,27 +54,11 @@ export default function About() {
     )
 
     if (sectionRef.current) observer.observe(sectionRef.current)
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-      observer.disconnect()
-    }
+    return () => observer.disconnect()
   }, [])
 
   return (
-    <section id="about" ref={sectionRef} className="py-24 lg:py-32 bg-[#1A1A1A] relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0">
-        <div
-          className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#c55e16] to-transparent opacity-30"
-          style={{transform: `translateX(${scrollY * 0.1}px)`}}
-        />
-        <div
-          className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-[#c55e16]/10 blur-3xl"
-          style={{transform: `translate(${scrollY * 0.05}px, ${-scrollY * 0.05}px)`}}
-        />
-      </div>
-
+    <section id="about" ref={sectionRef} className="py-24 lg:py-32 bg-[#1A1A1A] relative overflow-hidden texture-marble">
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
           <div className={`transition-all duration-700 ${visible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-12'}`}>
@@ -56,19 +77,9 @@ export default function About() {
               materials at better prices — passed directly to you.
             </p>
             <div className="flex flex-wrap gap-4">
-              {[
-                { text: 'Licensed & Insured', icon: '✓' },
-                { text: 'Free Consultations', icon: '✓' },
-                { text: 'Warranty Provided', icon: '✓' }
-              ].map((item) => (
-                <div
-                  key={item.text}
-                  className="px-5 py-3 bg-white/5 glass rounded-lg text-white text-sm flex items-center gap-2 hover:bg-[#c55e16]/20 transition-colors duration-300 cursor-default"
-                >
-                  <span className="text-[#c55e16]">{item.icon}</span>
-                  {item.text}
-                </div>
-              ))}
+              <TagBadge text="Licensed & Insured" icon="✓" />
+              <TagBadge text="Free Consultations" icon="✓" />
+              <TagBadge text="Warranty Provided" icon="✓" />
             </div>
           </div>
 
@@ -79,22 +90,57 @@ export default function About() {
               { value: '100%', label: 'Client Satisfaction', highlight: true },
               { value: '5★', label: 'Google Rating', highlight: true },
             ].map((stat, index) => (
-              <div
-                key={stat.label}
-                className={`p-8 rounded-xl border border-white/5 transition-all duration-500 hover:border-[#c55e16]/30 hover:shadow-xl hover:shadow-[#c55e16]/10 cursor-default ${
-                  stat.highlight ? 'bg-[#c55e16]/20' : 'bg-[#222]'
-                } ${!stat.highlight && index === 1 ? 'mt-8' : ''} ${!stat.highlight && index === 3 ? 'mt-8' : ''}`}
-                style={{transitionDelay: `${index * 100}ms`}}
-              >
-                <div className={`text-4xl lg:text-5xl font-bold mb-2 ${stat.highlight ? 'text-[#c55e16]' : 'text-white'}`}>
-                  {stat.value}
-                </div>
-                <div className="text-white/60 text-sm">{stat.label}</div>
-              </div>
+              <StatCard key={stat.label} stat={stat} index={index} />
             ))}
           </div>
         </div>
       </div>
     </section>
+  )
+}
+
+function StatCard({ stat, index }) {
+  const ref = useRef(null)
+  const [lightPos, setLightPos] = useState({ x: 50, y: 50 })
+  const [isHovered, setIsHovered] = useState(false)
+
+  const handleMouseMove = (e) => {
+    if (!ref.current) return
+    const rect = ref.current.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    setLightPos({ x, y })
+  }
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className={`p-8 transition-all duration-500 cursor-default relative overflow-hidden border-2 ${
+        stat.highlight ? 'bg-[#c55e16]/20 border-[#c55e16]/40' : 'bg-[#222] border-white/10'
+      } ${!stat.highlight && index === 1 ? 'mt-8' : ''} ${!stat.highlight && index === 3 ? 'mt-8' : ''}`}
+      style={{transitionDelay: `${index * 100}ms`}}
+    >
+      <div
+        className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+        style={{
+          opacity: isHovered ? 1 : 0,
+          background: `radial-gradient(circle 250px at ${lightPos.x}% ${lightPos.y}%, rgba(197, 94, 22, 0.25) 0%, rgba(197, 94, 22, 0.1) 30%, transparent 60%)`,
+        }}
+      />
+      <div
+        className="absolute inset-0 pointer-events-none transition-all duration-100"
+        style={{
+          opacity: isHovered ? 1 : 0,
+          boxShadow: `inset ${lightPos.x > 50 ? 3 : -3}px ${lightPos.y > 50 ? 3 : -3}px 18px rgba(197,94,22,0.15), inset ${lightPos.x > 50 ? -2 : 2}px ${lightPos.y > 50 ? -2 : 2}px 10px rgba(197,94,22,0.1)`,
+        }}
+      />
+      <div className={`text-4xl lg:text-5xl font-bold mb-2 ${stat.highlight ? 'text-[#c55e16]' : 'text-white'} relative z-10`}>
+        {stat.value}
+      </div>
+      <div className="text-white/60 text-sm relative z-10">{stat.label}</div>
+    </div>
   )
 }

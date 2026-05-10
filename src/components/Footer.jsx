@@ -1,18 +1,60 @@
+import { useState, useRef, useCallback } from 'react'
+
+function SocialButton({ label, path }) {
+  const ref = useRef(null)
+  const [lightPos, setLightPos] = useState({ x: 50, y: 50 })
+  const [isHovered, setIsHovered] = useState(false)
+
+  const handleMouseMove = useCallback((e) => {
+    if (!ref.current) return
+    const rect = ref.current.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    setLightPos({ x, y })
+  }, [])
+
+  return (
+    <a
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      href="#"
+      className="w-10 h-10 bg-white/5 flex items-center justify-center hover:bg-[#c55e16] transition-all duration-300 group relative overflow-hidden border border-white/20 hover:border-[#c55e16]/50"
+      aria-label={label}
+    >
+      <div
+        className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+        style={{
+          opacity: isHovered ? 1 : 0,
+          background: `radial-gradient(circle 80px at ${lightPos.x}% ${lightPos.y}%, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.1) 30%, transparent 60%)`,
+        }}
+      />
+      <div
+        className="absolute inset-0 pointer-events-none transition-all duration-100"
+        style={{
+          opacity: isHovered ? 1 : 0,
+          boxShadow: `inset ${lightPos.x > 50 ? 1 : -1}px ${lightPos.y > 50 ? 1 : -1}px 6px rgba(255,255,255,0.12)`,
+        }}
+      />
+      <svg className="w-5 h-5 text-white/60 group-hover:text-white transition-colors duration-300 relative z-10" fill="currentColor" viewBox="0 0 24 24">
+        <path d={path} />
+      </svg>
+    </a>
+  )
+}
+
 export default function Footer() {
   return (
-    <footer className="bg-[#1A1A1A] relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[200%] h-px bg-gradient-to-r from-transparent via-[#c55e16]/20 to-transparent" />
-      </div>
+    <footer className="bg-[#1A1A1A] relative overflow-hidden texture-marble">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[200%] h-px bg-gradient-to-r from-transparent via-[#c55e16]/20 to-transparent" />
 
       <div className="max-w-7xl mx-auto px-6 py-16 relative z-10">
         <div className="grid md:grid-cols-4 gap-10 mb-12">
           <div className="md:col-span-2">
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-12 h-12 bg-gradient-to-br from-[#c55e16] to-[#FFB300] flex items-center justify-center font-bold text-white text-sm rounded relative overflow-hidden group">
+              <div className="w-12 h-12 bg-gradient-to-br from-[#c55e16] to-[#FFB300] flex items-center justify-center font-bold text-white text-sm relative overflow-hidden border-2 border-[#c55e16]/40">
                 <span className="relative z-10">ONIX</span>
-                <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               </div>
             </div>
             <p className="text-white/50 text-sm max-w-md mb-6 leading-relaxed">
@@ -25,16 +67,7 @@ export default function Footer() {
                 { label: 'Facebook', path: 'M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z' },
                 { label: 'Google', path: 'M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.393 0 0 5.387 0 12c0 6.613 5.387 12 12.48 12 3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z' },
               ].map((social) => (
-                <a
-                  key={social.label}
-                  href="#"
-                  className="w-10 h-10 bg-white/5 flex items-center justify-center rounded hover:bg-[#c55e16] hover:shadow-lg hover:shadow-[#c55e16]/20 transition-all duration-300 group"
-                  aria-label={social.label}
-                >
-                  <svg className="w-5 h-5 text-white/60 group-hover:text-white transition-colors duration-300" fill="currentColor" viewBox="0 0 24 24">
-                    <path d={social.path} />
-                  </svg>
-                </a>
+                <SocialButton key={social.label} label={social.label} path={social.path} />
               ))}
             </div>
           </div>

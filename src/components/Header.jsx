@@ -1,29 +1,48 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 
 export default function Header() {
-  const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const headerRef = useRef(null)
+  const [lightPos, setLightPos] = useState({ x: 50, y: 50 })
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50)
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+  const handleMouseMove = useCallback((e) => {
+    if (!headerRef.current) return
+    const rect = headerRef.current.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    setLightPos({ x, y })
   }, [])
 
   const navItems = [
-    { label: 'Projects', href: '#portfolio' },
     { label: 'Services', href: '#services' },
+    { label: 'Projects', href: '#portfolio' },
     { label: 'About', href: '#about' },
+    { label: 'Partners', href: '#partners' },
     { label: 'Contact', href: '#contact' },
   ]
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'glass shadow-xl' : 'bg-transparent'}`}>
-      <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+    <header
+      ref={headerRef}
+      onMouseMove={handleMouseMove}
+      className="fixed top-0 left-0 right-0 z-50 transition-all duration-500 glass"
+    >
+      {/* Light effect overlay */}
+      <div
+        className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+        style={{
+          opacity: 1,
+          background: `radial-gradient(circle 200px at ${lightPos.x}% ${lightPos.y}%,
+            rgba(255, 255, 255, 0.08) 0%,
+            rgba(255, 255, 255, 0.03) 30%,
+            transparent 60%)`,
+        }}
+      />
+
+      <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between relative z-10">
         <a href="#hero" className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-[#c55e16] flex items-center justify-center font-bold text-white text-sm relative overflow-hidden rounded">
+          <div className="w-12 h-12 bg-[#c55e16] flex items-center justify-center font-bold text-white text-sm relative overflow-hidden border-2 border-[#c55e16]/60 shadow-lg shadow-[#c55e16]/30">
             <span className="relative z-10">ONIX</span>
-            <div className="absolute inset-0 bg-gradient-to-r from-[#c55e16] to-[#FFB300] opacity-0 hover:opacity-100 transition-opacity duration-500" />
           </div>
         </a>
 
@@ -40,14 +59,7 @@ export default function Header() {
           ))}
         </nav>
 
-        <a
-          href="#contact"
-          className="hidden md:inline-flex px-6 py-2.5 bg-[#c55e16] text-white text-sm font-semibold rounded relative overflow-hidden group hover:shadow-lg hover:shadow-[#c55e16]/30 transition-all duration-300"
-        >
-          <span className="relative z-10 group-hover:text-white transition-colors">Get Quote</span>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#c55e16] via-[#FFB300] to-[#c55e16] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0 h-0 rounded-full bg-white/30 group-hover:w-[300%] group-hover:h-[300%] transition-all duration-700" />
-        </a>
+        <GetQuoteButton />
 
         <button
           className="md:hidden text-white p-2"
@@ -65,7 +77,7 @@ export default function Header() {
       </div>
 
       {mobileMenuOpen && (
-        <nav className="md:hidden glass border-t border-white/10">
+        <nav className="md:hidden glass border-t border-white/10 relative z-10">
           {navItems.map(item => (
             <a
               key={item.label}
@@ -86,5 +98,53 @@ export default function Header() {
         </nav>
       )}
     </header>
+  )
+}
+
+function GetQuoteButton() {
+  const ref = useRef(null)
+  const [lightPos, setLightPos] = useState({ x: 50, y: 50 })
+  const [isHovered, setIsHovered] = useState(false)
+
+  const handleMouseMove = useCallback((e) => {
+    if (!ref.current) return
+    const rect = ref.current.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    setLightPos({ x, y })
+  }, [])
+
+  return (
+    <a
+      href="#contact"
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="hidden md:inline-flex px-6 py-2.5 bg-[#c55e16] text-white text-sm font-semibold relative overflow-hidden border-2 border-[#c55e16]/50 transition-all duration-300 shadow-lg shadow-[#c55e16]/40 hover:shadow-xl hover:shadow-[#c55e16]/50 hover:-translate-y-0.5"
+    >
+      <div
+        className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+        style={{
+          opacity: isHovered ? 1 : 0,
+          background: `radial-gradient(circle 120px at ${lightPos.x}% ${lightPos.y}%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.2) 30%, transparent 60%)`,
+        }}
+      />
+      <div
+        className="absolute inset-0 pointer-events-none transition-all duration-100"
+        style={{
+          opacity: isHovered ? 1 : 0,
+          boxShadow: `inset ${lightPos.x > 50 ? 2 : -2}px ${lightPos.y > 50 ? 2 : -2}px 10px rgba(255,255,255,0.15), inset ${lightPos.x > 50 ? -1 : 1}px ${lightPos.y > 50 ? -1 : 1}px 5px rgba(255,255,255,0.1)`,
+        }}
+      />
+      <div
+        className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+        style={{
+          opacity: isHovered ? 0.6 : 0,
+          boxShadow: `0 0 20px rgba(197,94,22,0.3)`,
+        }}
+      />
+      <span className="relative z-10">Get Quote</span>
+    </a>
   )
 }
